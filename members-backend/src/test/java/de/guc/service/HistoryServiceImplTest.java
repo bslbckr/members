@@ -24,20 +24,23 @@ import static org.junit.jupiter.api.Assertions.*;
  * Tests state change and cancellation history tracking
  */
 @QuarkusTest
-@TestTransaction
+//@TestTransaction
 @QuarkusTestResource(H2DatabaseTestResource.class)
 public class HistoryServiceImplTest {
 
     @Inject
     HistoryService historyService;
-
+    
     private UUID testMemberId;
 
     @BeforeEach
     @Transactional
     public void setUp() {
+        
         // Clean up before each test
-        MemberEntity.deleteAll();
+        Panache.getEntityManager().createNativeQuery("delete from PUBLIC.MEMBERS_AUD").executeUpdate();
+        Panache.getEntityManager().createNativeQuery("delete from PUBLIC.RESOURCE_ACCESS").executeUpdate();
+        Panache.getEntityManager().createNativeQuery("delete from PUBLIC.MEMBERS").executeUpdate();
         
         // Create a test member
         MemberEntity member = new MemberEntity();
@@ -72,6 +75,7 @@ public class HistoryServiceImplTest {
     }
 
     @Test
+    @Transactional
     public void testStateChanges_WithStateChange() {
         // Change the member's state
         MemberEntity member = MemberEntity.byId(testMemberId).orElseThrow();
@@ -92,6 +96,7 @@ public class HistoryServiceImplTest {
     }
 
     @Test
+    @Transactional
     public void testStateChanges_MultipleChanges() {
         // Change the member's state multiple times
         MemberEntity member = MemberEntity.byId(testMemberId).orElseThrow();
@@ -129,6 +134,7 @@ public class HistoryServiceImplTest {
     }
 
     @Test
+    @Transactional
     public void testCancellations_WithCancellation() {
         LocalDate cutoffDate = LocalDate.now().minusMonths(18);
         
@@ -151,6 +157,7 @@ public class HistoryServiceImplTest {
     }
 
     @Test
+    @Transactional
     public void testCancellations_WithOldCancellation() {
         LocalDate cutoffDate = LocalDate.now().minusMonths(6);
         
@@ -168,6 +175,7 @@ public class HistoryServiceImplTest {
     }
 
     @Test
+    @Transactional
     public void testCancellations_WithVeryOldCancellation() {
         LocalDate cutoffDate = LocalDate.now().minusMonths(6);
         
@@ -185,6 +193,7 @@ public class HistoryServiceImplTest {
     }
 
     @Test
+    @Transactional
     public void testStateChange_RecordStructure() {
         // Change the member's state
         MemberEntity member = MemberEntity.byId(testMemberId).orElseThrow();
@@ -209,6 +218,7 @@ public class HistoryServiceImplTest {
     }
 
     @Test
+    @Transactional
     public void testStateChange_OldAndNewStates() {
         MemberEntity member = MemberEntity.byId(testMemberId).orElseThrow();
         String oldState = member.state;
@@ -229,6 +239,7 @@ public class HistoryServiceImplTest {
     }
 
     @Test
+    @Transactional
     public void testMultipleMembers_StateChanges() {
         // Create another member
         MemberEntity member2 = new MemberEntity();
@@ -259,6 +270,7 @@ public class HistoryServiceImplTest {
     }
 
     @Test
+    @Transactional
     public void testStateChangesForMember() {
         // Change the member's state
         MemberEntity member = MemberEntity.byId(testMemberId).orElseThrow();
