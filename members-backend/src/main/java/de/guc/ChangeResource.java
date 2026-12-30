@@ -43,6 +43,7 @@ public class ChangeResource {
     @Path("cancellation")
     @RolesAllowed(Constants.ROLE_BOARD_MEMBER)
     @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
     public Collection<EntryOrCancellation> getCancellations() {
         return this.service.cancellations(LocalDate.now().minusMonths(18));
     }
@@ -51,6 +52,7 @@ public class ChangeResource {
     @Path("entries")
     @RolesAllowed(Constants.ROLE_BOARD_MEMBER)
     @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
     public Collection<EntryOrCancellation> getEntries() {
         return MemberEntity.entriesSinceDate(LocalDate.now().minusMonths(18));
     }

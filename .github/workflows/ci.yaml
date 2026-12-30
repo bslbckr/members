@@ -46,6 +46,10 @@ jobs:
       run: ./mvnw --no-transfer-progress clean quarkus:build
       working-directory: members-backend/
 
+    - name: Run tests
+      run: ./mvnw --no-transfer-progress test
+      working-directory: members-backend/
+      
     - name: Submit Dependency Snapshot
       uses: advanced-security/maven-dependency-submission-action@v6.0.1
       with:
