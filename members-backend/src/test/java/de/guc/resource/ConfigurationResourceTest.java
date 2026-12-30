@@ -8,7 +8,6 @@ import de.guc.entities.ResourcesEntity;
 import io.quarkus.hibernate.orm.panache.Panache;
 import io.quarkus.test.h2.H2DatabaseTestResource;
 import io.quarkus.test.junit.QuarkusTest;
-import io.quarkus.test.TestTransaction;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.security.TestSecurity;
@@ -37,7 +36,6 @@ import static org.hamcrest.Matchers.*;
  * Tests resource access configuration endpoints with proper authentication
  */
 @QuarkusTest
-@TestTransaction
 @TestHTTPEndpoint(ConfigurationResource.class)
 @QuarkusTestResource(H2DatabaseTestResource.class)
 public class ConfigurationResourceTest {
@@ -49,6 +47,7 @@ public class ConfigurationResourceTest {
     private UUID testIdentityId;
 
     @BeforeEach
+    @Transactional
     public void setUp() {
         // Create a test member
         MemberEntity member = new MemberEntity();
@@ -162,7 +161,7 @@ public class ConfigurationResourceTest {
     @Test
     @TestSecurity(user = "testuser", roles = Constants.ROLE_BOARD_MEMBER)
     @OidcSecurity(claims = {
-        @Claim(key = "sub", value = "non-existent-identity-id")
+        @Claim(key = "sub", value = "00000000-0000-0000-0000-000000000000")
     })
     public void testGetAccessibleResource_NoResources() {
         given()
@@ -207,12 +206,13 @@ public class ConfigurationResourceTest {
     @Test
     @TestSecurity(user = "regularUser", roles = "member")
     @OidcSecurity(claims = {
-        @Claim(key = "sub", value = "df8ea850-52a3-4856-aea0-79361d48ff8c")
+        @Claim(key = "sub", value = "11111111-1111-1111-1111-111111111111")
     })
     public void testGetAccessibleResource_NoResourcesForUser() {
         // ConfigurationResource only requires authentication, not specific roles
         // It returns resources for the current user's identity
-        // If no resources exist for this user, it returns empty list (200 OK)
+        // Uses a different identity than the one created in @BeforeEach,
+        // so no resources should be found
         given()
             .when()
             .get("")

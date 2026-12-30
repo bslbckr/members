@@ -3,7 +3,6 @@ package de.guc.entities;
 import io.quarkus.test.h2.H2DatabaseTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.common.QuarkusTestResource;
-import io.quarkus.test.TestTransaction;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.*;
  * Uses H2 in-memory database for testing
  */
 @QuarkusTest
-@TestTransaction
 @QuarkusTestResource(H2DatabaseTestResource.class)
 public class ResourcesEntityTest {
 
@@ -47,6 +45,14 @@ public class ResourcesEntityTest {
         testMemberId = member.id;
         
         testIdentityId = UUID.fromString("df8ea850-52a3-4856-aea0-79361d48ff8c");
+    }
+
+    @AfterEach
+    @Transactional
+    public void tearDown() {
+        // Clean up test data
+        ResourcesEntity.deleteAll();
+        MemberEntity.deleteAll();
     }
 
     @Test
@@ -146,6 +152,7 @@ public class ResourcesEntityTest {
         memberResource.identity = testIdentityId;
         memberResource.member = MemberEntity.byId(testMemberId).orElseThrow();
         memberResource.role = "SELF";
+        memberResource.name = "MemberResource";
         memberResource.rType = ResourcesEntity.ResourceType.MEMBER;
         memberResource.persist();
         
@@ -153,6 +160,7 @@ public class ResourcesEntityTest {
         urlResource.identity = UUID.randomUUID();
         urlResource.member = MemberEntity.byId(testMemberId).orElseThrow();
         urlResource.role = "VIEWER";
+        urlResource.name = "UrlResource";
         urlResource.rType = ResourcesEntity.ResourceType.URL;
         urlResource.persist();
 
@@ -178,12 +186,14 @@ public class ResourcesEntityTest {
         access1.identity = testIdentityId;
         access1.member = MemberEntity.byId(testMemberId).orElseThrow();
         access1.role = "SELF";
+        access1.name = "Access1";
         access1.persist();
         
         ResourcesEntity access2 = new ResourcesEntity();
         access2.identity = UUID.randomUUID();
         access2.member = MemberEntity.byId(testMemberId).orElseThrow();
         access2.role = "PARENT";
+        access2.name = "Access2";
         access2.persist();
 
 /*        List<ResourcesEntity> resources = ResourcesEntity.list("member", MemberEntity.byId(testMemberId).orElseThrow());
@@ -204,6 +214,7 @@ public class ResourcesEntityTest {
         access.identity = testIdentityId;
         access.member = MemberEntity.byId(testMemberId).orElseThrow();
         access.role = "SELF";
+        access.name = "TestResource";
         access.persist();
         
         long id = access.id;
@@ -235,6 +246,8 @@ public class ResourcesEntityTest {
         access.role = "ADMIN";
         access.persist();
         
+        // Flush before clearing to ensure changes are written to the database
+        entityManager.flush();
         // Clear the persistence context
         entityManager.clear();
         

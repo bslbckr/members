@@ -7,7 +7,6 @@ import de.guc.entities.MemberOverview;
 import de.guc.entities.EntryOrCancellation;
 import io.quarkus.test.h2.H2DatabaseTestResource;
 import io.quarkus.test.junit.QuarkusTest;
-import io.quarkus.test.TestTransaction;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.security.TestSecurity;
@@ -36,7 +35,6 @@ import static org.hamcrest.Matchers.*;
  * Tests history and change tracking endpoints with proper authentication
  */
 @QuarkusTest
-@TestTransaction
 @TestHTTPEndpoint(ChangeResource.class)
 @QuarkusTestResource(H2DatabaseTestResource.class)
 public class ChangeResourceTest {
@@ -268,7 +266,8 @@ public class ChangeResourceTest {
     @Test
     
     public void testEntriesSinceDate_DirectCall() {
-        LocalDate cutoffDate = LocalDate.now().minusMonths(18);
+        // Use a cutoff that includes the test member (entryDate = 2020-01-15)
+        LocalDate cutoffDate = LocalDate.of(2019, 1, 1);
         
         Collection<EntryOrCancellation> entries = MemberEntity.entriesSinceDate(cutoffDate);
         

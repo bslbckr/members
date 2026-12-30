@@ -1,8 +1,6 @@
 package de.guc.entities;
 
-import io.quarkus.test.h2.H2DatabaseTestResource;
-import io.quarkus.test.junit.QuarkusTest;
-import io.quarkus.test.TestTransaction;
+import io.quarkus.test.h2.H2DatabaseTestResource;import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.common.QuarkusTestResource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,7 +22,6 @@ import static org.junit.jupiter.api.Assertions.*;
  * Uses H2 in-memory database for testing
  */
 @QuarkusTest
-@TestTransaction
 @QuarkusTestResource(H2DatabaseTestResource.class)
 public class MemberEntityTest {
 
@@ -61,7 +58,16 @@ public class MemberEntityTest {
         testMemberId = member.id;
     }
 
+    @AfterEach
+    @Transactional
+    public void tearDown() {
+        // Clean up test data — delete resources first due to FK constraint
+        ResourcesEntity.deleteAll();
+        MemberEntity.deleteAll();
+    }
+
     @Test
+    @Transactional
     public void testById_ExistingMember() {
         Optional<MemberEntity> result = MemberEntity.byId(testMemberId);
         
@@ -71,6 +77,7 @@ public class MemberEntityTest {
     }
 
     @Test
+    @Transactional
     public void testById_NonExistingMember() {
         UUID nonExistingId = UUID.randomUUID();
         Optional<MemberEntity> result = MemberEntity.byId(nonExistingId);
@@ -79,6 +86,7 @@ public class MemberEntityTest {
     }
 
     @Test
+    @Transactional
     public void testById_WithLocked() {
         Optional<MemberEntity> result = MemberEntity.byId(testMemberId, false);
         assertTrue(result.isPresent());
@@ -210,6 +218,8 @@ public class MemberEntityTest {
         
         newMember.persist();
         
+        // Flush before clearing to ensure changes are written to the database
+        entityManager.flush();
         // Clear the persistence context to force a database read
         entityManager.clear();
         
@@ -233,6 +243,8 @@ public class MemberEntityTest {
         member.name = "UpdatedName";
         member.persist();
         
+        // Flush before clearing to ensure changes are written to the database
+        entityManager.flush();
         // Clear the persistence context
         entityManager.clear();
         

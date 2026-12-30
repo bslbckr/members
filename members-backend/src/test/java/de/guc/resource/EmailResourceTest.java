@@ -6,7 +6,6 @@ import de.guc.dto.EmailDto;
 import de.guc.entities.MemberEntity;
 import io.quarkus.test.h2.H2DatabaseTestResource;
 import io.quarkus.test.junit.QuarkusTest;
-import io.quarkus.test.TestTransaction;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.security.TestSecurity;
@@ -32,7 +31,6 @@ import static org.hamcrest.Matchers.*;
  * Tests email sending endpoints with proper authentication
  */
 @QuarkusTest
-@TestTransaction
 @TestHTTPEndpoint(EmailResource.class)
 @QuarkusTestResource(H2DatabaseTestResource.class)
 public class EmailResourceTest {
@@ -43,6 +41,7 @@ public class EmailResourceTest {
     private UUID testMemberId;
 
     @BeforeEach
+    @Transactional
     public void setUp() {
         // Create a test member
         MemberEntity member = new MemberEntity();

@@ -4,9 +4,10 @@ import de.guc.Constants;
 import de.guc.MemberResource;
 import de.guc.dto.MemberDto;
 import de.guc.entities.MemberEntity;
+import de.guc.entities.ResourcesEntity;
+import io.quarkus.hibernate.orm.panache.Panache;
 import io.quarkus.test.h2.H2DatabaseTestResource;
 import io.quarkus.test.junit.QuarkusTest;
-import io.quarkus.test.TestTransaction;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.security.TestSecurity;
@@ -34,7 +35,6 @@ import static org.hamcrest.Matchers.*;
  * Tests all endpoints with proper authentication and authorization
  */
 @QuarkusTest
-@TestTransaction
 @TestHTTPEndpoint(MemberResource.class)
 @QuarkusTestResource(H2DatabaseTestResource.class)
 public class MemberResourceTest {
@@ -46,6 +46,7 @@ public class MemberResourceTest {
     private UUID testIdentityId;
 
     @BeforeEach
+    @Transactional
     public void setUp() {
         // Create a test member
         MemberEntity member = new MemberEntity();
@@ -69,6 +70,16 @@ public class MemberResourceTest {
         
         testMemberId = member.id;
         testIdentityId = UUID.fromString("df8ea850-52a3-4856-aea0-79361d48ff8c");
+        
+        // Grant the test identity access to the test member (required by checkAuthorization)
+        ResourcesEntity access = new ResourcesEntity();
+        access.identity = testIdentityId;
+        access.member = member;
+        access.role = "SELF";
+        access.name = "John";
+        access.rType = ResourcesEntity.ResourceType.MEMBER;
+        access.persist();
+        Panache.getEntityManager().flush();
     }
 
     // ========== GET /v1/member/{id} Tests ==========
@@ -106,7 +117,7 @@ public class MemberResourceTest {
     public void testGetAllActiveMembers_Unauthorized() {
         given()
             .when()
-            .get("/v1/member/")
+            .get("/")
             .then()
             .statusCode(StatusCode.UNAUTHORIZED);
     }
@@ -185,6 +196,22 @@ public class MemberResourceTest {
         UUID nonExistentId = UUID.randomUUID();
         MemberDto updateDto = new MemberDto();
         updateDto.setId(nonExistentId);
+        updateDto.setName("Test");
+        updateDto.setGivenName("Test");
+        updateDto.setEmail("test@example.com");
+        updateDto.setCity("Berlin");
+        updateDto.setStreet("Street");
+        updateDto.setZipCode("12345");
+        updateDto.setGender("male");
+        updateDto.setDayOfBirth(LocalDate.of(1990, 1, 1));
+        updateDto.setMobile("+123456789");
+        updateDto.setState("passiv");
+        updateDto.setStateEffective(LocalDate.of(2020, 1, 1));
+        updateDto.setEntryDate(LocalDate.of(2020, 1, 1));
+        updateDto.setDfvNumber(12345);
+        updateDto.setDse(true);
+        updateDto.setRabatt(false);
+        updateDto.setEmailList(true);
         
         given()
             .contentType(ContentType.JSON)

@@ -39,12 +39,12 @@ public class EmailUpdateEntityTest {
     @Test
     @Transactional
     public void testCreateEmailUpdate_Insert() {
+        // Capture before constructing — insertedAt is set at construction time
+        LocalDateTime beforeInsert = LocalDateTime.now(ZoneOffset.UTC);
         EmailUpdateEntity emailUpdate = new EmailUpdateEntity();
         emailUpdate.emailAddress = "test@example.com";
         emailUpdate.change = EmailUpdateEntity.ChangeType.INSERT;
         
-        // insertedAt should be set automatically
-        LocalDateTime beforeInsert = LocalDateTime.now(ZoneOffset.UTC);
         emailUpdate.persist();
         LocalDateTime afterInsert = LocalDateTime.now(ZoneOffset.UTC);
         
