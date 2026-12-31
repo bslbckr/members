@@ -123,8 +123,8 @@ public class HistoryServiceImpl implements HistoryService {
     public List<EntryOrCancellation> processCancellations(List<Object[]> list) {
         return list.stream()
             .map(HistoryServiceImpl::toResult)
-            .map(er -> new EntryOrCancellation(er.entity().name,
-                er.entity().givenName,
+            .map(er -> new EntryOrCancellation(er.entity().givenName,
+                er.entity().name,
                 er.entity().exitDate))
                 .toList();
     }

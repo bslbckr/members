@@ -199,7 +199,7 @@ public class MemberEntityTest {
         
         // Check that recent member is included
         boolean hasRecent = entries.stream()
-            .anyMatch(e -> "Recent".equals(e.name()));
+            .anyMatch(e -> "Recent".equals(e.name()) && "Test".equals(e.givenName()));
         assertTrue(hasRecent);
         
         // Check that old member is not included

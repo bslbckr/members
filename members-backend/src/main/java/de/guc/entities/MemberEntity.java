@@ -75,7 +75,7 @@ public class MemberEntity extends PanacheEntityBase {
     }
 
     public static List<EntryOrCancellation> entriesSinceDate(LocalDate date) {
-        return find("select m.name, m.givenName, m.entryDate as date from MemberEntity m where m.entryDate >= :date",
+        return find("select m.givenName, m.name, m.entryDate as date from MemberEntity m where m.entryDate >= :date",
             Sort.ascending("entryDate"),
             Parameters.with("date", date))
             .project(EntryOrCancellation.class).list();
